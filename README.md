@@ -2,6 +2,14 @@
 
 A premium, mobile-first booking platform for a solo home-service barber business in Kigali, Rwanda.
 
+## Approved technology stack
+
+- **Frontend:** React 19 + TypeScript + Vite 8
+- **Database and authentication:** Supabase
+- **Hosting:** Cloudflare Pages
+- **Transactional email:** Resend, called from a server-side function
+- **WhatsApp:** click-to-chat with a prefilled booking message
+
 ## Product direction
 
 - Luxury visual identity: black, gold, and restrained neutral tones.
@@ -18,14 +26,16 @@ A premium, mobile-first booking platform for a solo home-service barber business
 4. Receive confirmation or follow-up through the configured communication channels.
 5. View booking details and contact the barber when needed.
 
-## Proposed starting stack
+## Local development
 
-- Frontend: React, TypeScript, and Vite.
-- Styling: mobile-first CSS with reusable design tokens.
-- Backend, database, hosting, and email provider: to be selected before implementation.
-- WhatsApp: start with a click-to-chat / prefilled-message flow; automated messaging requirements will be assessed separately.
+Requirements: Node.js 22.12 or later and npm.
 
-These are proposed defaults, not final technical decisions.
+```bash
+npm install
+npm run dev
+```
+
+Copy `.env.example` to `.env.local` and add the NECHE NOIR Supabase project URL, publishable key, and WhatsApp number when those are ready.
 
 ## Repository structure
 
@@ -33,4 +43,4 @@ See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) for scope, workflows, open deci
 
 ## Development status
 
-Planning and repository setup. No production deployment or live customer data is configured.
+The initial React/Vite application shell and mobile visual foundation are committed. Supabase, Resend, WhatsApp, and Cloudflare are not connected or deployed yet. No production deployment or live customer data is configured.
