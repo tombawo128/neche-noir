@@ -1,0 +1,204 @@
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #f4f0e8;
+  background: #11100e;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #11100e;
+  --panel: #191714;
+  --panel-soft: #201d18;
+  --paper: #f4f0e8;
+  --muted: #aaa397;
+  --gold: #c7a66a;
+  --gold-light: #e3c990;
+  --line: rgba(199, 166, 106, .23);
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; background: var(--ink); }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; }
+
+.mobile-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--ink);
+  border-inline: 1px solid rgba(255,255,255,.035);
+}
+
+.site-header {
+  min-height: 76px;
+  padding: 18px 23px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(199,166,106,.14);
+  background: rgba(17,16,14,.96);
+}
+.wordmark { display: grid; gap: 3px; }
+.wordmark-main, .footer-wordmark {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  letter-spacing: .12em;
+  font-weight: 700;
+}
+.wordmark-main span, .footer-wordmark span { color: var(--gold); }
+.wordmark-sub, .header-location {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: .22em;
+}
+.header-location { font-size: 8px; }
+
+.hero {
+  min-height: 610px;
+  position: relative;
+  padding: 35px 25px 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 90% 30%, rgba(199,166,106,.13), transparent 42%),
+    linear-gradient(145deg, #211e18 0%, #14120f 54%, #11100e 100%);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  right: -118px;
+  top: 125px;
+  border: 1px solid rgba(199,166,106,.17);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(199,166,106,.025), 0 0 0 44px rgba(199,166,106,.02);
+}
+.hero-kicker, .hero-overline, .section-label {
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: .2em;
+  font-weight: 600;
+}
+.hero-kicker { display: flex; align-items: center; gap: 9px; margin-bottom: 55px; }
+.hero-kicker span, .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(199,166,106,.55);
+}
+.hero-overline { color: #c7c0b4; margin: 0 0 15px; }
+.hero h1, .intro-section h2, .booking-section h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 13vw, 66px);
+  line-height: .99;
+  letter-spacing: -.045em;
+  font-weight: 500;
+}
+h1 em, h2 em { color: var(--gold-light); font-weight: 500; }
+.hero-copy, .section-copy {
+  max-width: 330px;
+  color: #b8b1a5;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.hero-copy { margin: 22px 0 26px; }
+.hero-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; z-index: 1; }
+.button {
+  min-height: 50px;
+  padding: 0 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.button-primary { background: var(--gold); color: #17130d; }
+.button-primary span { font-size: 16px; }
+.hero-note { color: #827a6e; font-size: 8px; letter-spacing: .19em; }
+.hero-stamp {
+  position: absolute;
+  right: 25px;
+  bottom: 42px;
+  width: 73px;
+  height: 73px;
+  border: 1px solid rgba(199,166,106,.4);
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--gold);
+}
+.hero-stamp span { font-family: 'Playfair Display', serif; font-size: 22px; }
+.hero-stamp small { font-size: 6px; letter-spacing: .12em; }
+
+.intro-section, .process-section, .booking-section { padding: 67px 25px; }
+.intro-section { background: #171512; }
+.section-label { margin: 0 0 28px; }
+.intro-section h2, .booking-section h2 { font-size: 46px; }
+.section-copy { margin: 18px 0 0; }
+.process-section { background: #11100e; }
+.steps-list { border-top: 1px solid var(--line); }
+.step {
+  min-height: 105px;
+  display: grid;
+  grid-template-columns: 35px 1fr 18px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.step-number { align-self: start; padding-top: 27px; color: var(--gold); font-size: 9px; }
+.step h3 { margin: 0 0 7px; font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 500; }
+.step p { max-width: 260px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.step-mark { color: var(--gold); font-size: 14px; }
+.booking-section {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(199,166,106,.12), transparent 45%),
+    #1a1712;
+}
+.booking-section h2 { font-size: 43px; }
+.booking-status {
+  min-height: 42px;
+  margin-top: 28px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  color: #c7bda9;
+  font-size: 8px;
+  letter-spacing: .13em;
+}
+.status-dot { width: 6px; height: 6px; }
+.site-footer {
+  padding: 35px 25px 28px;
+  background: #0c0b0a;
+  text-align: center;
+}
+.footer-wordmark { font-size: 20px; }
+.site-footer p, .site-footer small { color: #827a6e; font-size: 8px; letter-spacing: .17em; }
+.footer-line { display: block; width: 35px; height: 1px; margin: 23px auto; background: var(--gold); }
+.site-footer small { font-size: 7px; letter-spacing: .12em; }
+
+@media (min-width: 700px) {
+  body { padding: 24px 0; }
+  .mobile-shell { border: 1px solid rgba(199,166,106,.2); box-shadow: 0 25px 90px rgba(0,0,0,.45); }
+}
+@media (max-width: 360px) {
+  .site-header { padding-inline: 17px; }
+  .hero, .intro-section, .process-section, .booking-section, .site-footer { padding-inline: 19px; }
+  .hero h1 { font-size: 49px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
