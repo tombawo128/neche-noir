@@ -56,11 +56,13 @@ Email provider and sending limits must be confirmed before implementation.
 
 - Frontend proposal: React + TypeScript + Vite.
 - Styling proposal: mobile-first CSS and reusable design tokens.
-- Backend/database: undecided; select after comparing operational needs and free-tier limits.
-- Hosting/domain: undecided. The domain name is not yet available.
+- Database/authentication: Supabase (separate project dedicated to NECHE NOIR).
+- Hosting: Cloudflare Pages.
+- Transactional email: Resend, called only from a server-side function such as a Supabase Edge Function.
+- WhatsApp: click-to-chat with a prefilled booking summary for the first release.
 - Authentication: owner-only access for the first release.
 
-No backend, provider, or production environment is configured by this planning commit.
+The React + TypeScript + Vite application shell has been scaffolded. The Supabase project, Resend account, WhatsApp number, and Cloudflare Pages deployment are not connected yet.
 
 ## 8. Mobile design requirements
 
@@ -107,10 +109,11 @@ This is a planned source layout. Application framework and dependencies will be 
 
 1. Confirm booking rules, services, contact details, and technical stack.
 2. Build the mobile brand experience and service catalogue.
-3. Implement booking requests and barber availability management.
-4. Add WhatsApp and email communication.
+3. Create a dedicated Supabase project and implement booking requests plus barber availability management.
+4. Add WhatsApp click-to-chat and server-side Resend email confirmations.
 5. Test validation, scheduling conflicts, security, and mobile usability.
-6. Deploy only after the owner approves the production release.
+6. Connect Cloudflare Pages and deploy a preview for review.
+7. Deploy production only after the owner approves the release.
 
 ## 12. Outstanding inputs
 
@@ -122,4 +125,6 @@ This is a planned source layout. Application framework and dependencies will be 
 - Email address and preferred email provider.
 - Booking approval and cancellation rules.
 - Domain name.
-- Final backend/database and hosting choice.
+- Create a dedicated Supabase project and select its organization.
+- Connect Cloudflare Pages to the GitHub repository.
+- Configure Resend sender domain / email identity.
