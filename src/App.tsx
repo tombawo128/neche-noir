@@ -29,7 +29,7 @@ export default function App() {
   return (
     <main className="page" id="top">
       <header className="brand">
-        <img className="brand-mark" src="https://p19-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/21c30627dd140ec1ca3fd3af237ea9f2~tplv-tiktokx-cropcenter:1080:1080.jpeg" alt="HAIRCULEES profile logo" />
+        <img className="brand-mark" src="data:image/webp;base64,PASTE_BASE64_HERE" alt="HAIRCULEES profile logo" />
         <div>
           <h1>HAIRCULEES</h1>
           <p>MOBILE BARBER · KIGALI</p>
