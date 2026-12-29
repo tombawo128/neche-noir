@@ -10,7 +10,6 @@ export default function App() {
   const [bookingOpen, setBookingOpen] = useState(false)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [style, setStyle] = useState('')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [location, setLocation] = useState('')
@@ -42,7 +41,7 @@ export default function App() {
         <div className="intro-copy">
           <p className="eyebrow">YOUR BARBER, ON YOUR TERMS</p>
           <h2>Good grooming.<br /><span>At your place.</span></h2>
-          <p className="description">Professional mobile barber service in Kigali. Choose the style you want and request a time that works for you.</p>
+          <p className="description">Professional mobile barber service in Kigali. Request an appointment at a time and location that works for you.</p>
           <div className="barber-details">
             <span className="detail-line" />
             <div>
@@ -73,9 +72,6 @@ export default function App() {
             <label>Phone number
               <input type="tel" value={phone} onChange={event => { setPhone(event.target.value); setPreviewReady(false) }} placeholder="+250 ..." autoComplete="tel" required />
             </label>
-            <label>What style would you like?
-              <input value={style} onChange={event => { setStyle(event.target.value); setPreviewReady(false) }} placeholder="Describe the haircut or style" required />
-            </label>
             <div className="form-row">
               <label>Preferred date
                 <input type="date" min={todayLocal()} value={date} onChange={event => { setDate(event.target.value); setPreviewReady(false) }} required />
@@ -100,7 +96,7 @@ export default function App() {
             {previewReady && (
               <div className="preview" role="status">
                 <strong>Appointment details ready</strong>
-                <p>{name} · {style} · {date} · {time} · {location}</p>
+                <p>{name} · {date} · {time} · {location}</p>
                 <small>This is only a preview. Your request has not been sent.</small>
               </div>
             )}
