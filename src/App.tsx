@@ -138,21 +138,21 @@ export default function App() {
               <input value={name} onChange={event => { setName(event.target.value); setBookingMessage('') }} placeholder="Enter your name" autoComplete="name" required />
             </label>
             <label>Phone number
-              <input type="tel" value={phone} onChange={event => { setPhone(event.target.value); setPreviewReady(false) }} placeholder="+250 ..." autoComplete="tel" required />
+              <input type="tel" value={phone} onChange={event => { setPhone(event.target.value); setBookingMessage('') }} placeholder="+250 ..." autoComplete="tel" required />
             </label>
             <div className="form-row">
               <label>Preferred date
-                <input type="date" min={todayLocal()} value={date} onChange={event => { setDate(event.target.value); setPreviewReady(false) }} required />
+                <input type="date" min={todayLocal()} value={date} onChange={event => { setDate(event.target.value); setBookingMessage('') }} required />
               </label>
               <label>Preferred time
                 <input type="time" value={time} onChange={event => { setTime(event.target.value); setBookingMessage('') }} required />
               </label>
             </div>
             <label>Where should the barber come?
-              <input value={location} onChange={event => { setLocation(event.target.value); setPreviewReady(false) }} placeholder="Your area in Kigali" required />
+              <input value={location} onChange={event => { setLocation(event.target.value); setBookingMessage('') }} placeholder="Your area in Kigali" required />
             </label>
             <label>Additional details <span className="optional">(optional)</span>
-              <textarea rows={3} value={notes} onChange={event => { setNotes(event.target.value); setPreviewReady(false) }} placeholder="Any extra instructions..." />
+              <textarea rows={3} value={notes} onChange={event => { setNotes(event.target.value); setBookingMessage('') }} placeholder="Any extra instructions..." />
             </label>
             <button className="book-button submit-button" type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Sending request…' : 'Request appointment'} <span>→</span>
