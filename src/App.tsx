@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import './styles/auth.css'
+import AdminDashboard from './components/AdminDashboard'
 
 const LOGO_DATA_URL = 'data:image/webp;base64,UklGRvICAABXRUJQVlA4IOYCAACQDwCdASpeAGAAPwF4sFQrJyQkJWsxYCAJaQAW1h1lzORAnARwK4jVIjRvG/qCFDkwqOXc1l2Pts5nYqZWSJrVOvod/9IHMHDEdOQQztPf4AcbgrdkXQEzn5e7OOs5MI53x8ixcIXOD/Uc3iuHTtE9eG9sjM/coYR3n4dEypf6nRcNVwQAAP70u2n0jrimbsWIp6KGwvVRxZTooh23mgcQRRzbTeVtt/HlU+50+IbfKJiyufarT5jOp9Ymxq25qBvHY1uCUz+AcnI1B0MwBNY94xddP7P/5vG7gEfrt9UxYiSY5aeOjkgffayw7hZk2AWU0mEb00ENrAe56IoVS+CZNIj/u6vTnaT/1JSQ1JUKvylC/nsEMxXpscE3f5gBmlzWGar+qzBmpqWqkPQW2VAGdIjewe7MJZ3byvWmxBpO3KWEBVCMDCgh6eAxPRaFBDmpIbzy/CVyFVZuZlwnNug4yjmTI3cWHiOmWTUjO+APmtjAhSBKXHAt/3jrbZPIadYwVWNqeRcJ/6mPYgN+wdrGtWNAQC9/VTMKV9JY1Ly5oP+E3NICfGs6J9KZ94hGHsoVjfzC+T+EF+VLFlYOzA4b5a6t7xCvd9dJbFMPyO5Ydx8MP21WWoipwm403pS0nCWDwTwJu7tA8dQSK/blC/0hJ24iA+RztQ9EJs0H87kXapdPjS8AQH7PejjaX5/zuQ4orJxIzzVptQ0bAGNyo1pRo2fvF3slEHKofEtvBfuFomR5zzXMYPDWDQy6zjTiRl/T9z4LwknGrKK6bF0cMgS25jUVwaPmwmbB9EgiF86CLNMgfaTqplywvBAP+NrI9Bypo/cxWn1m7BD7ErxRwGSm22GiJaTeU7ibT+VDYBJGKPWqMUChdIhLpEfmpAqWmxcHJj1Tzf/3qHju7I0NuQavn5VBYgurGfPnvNsKGHEVkxUuP4HOdsPnF8dt0d4N/Squn5b6oSdgG+UU8PU9XQAAPOMkAAAA'
 
@@ -24,6 +25,8 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [authScreen, setAuthScreen] = useState<'login' | 'signup' | null>(null)
   const [accountOpen, setAccountOpen] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [adminDashboardOpen, setAdminDashboardOpen] = useState(false)
   const [authBusy, setAuthBusy] = useState(false)
   const [authMessage, setAuthMessage] = useState('')
   const [authError, setAuthError] = useState('')
@@ -34,13 +37,25 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const checkAdmin = async (userId: string) => {
+      const { data, error } = await supabase.rpc('is_barber_admin')
+      setIsAdmin(!error && data === true)
+      if (!userId) setIsAdmin(false)
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      if (data.session) void checkAdmin(data.session.user.id)
+    })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
       if (nextSession) {
         setAuthScreen(null)
         setAuthMessage('')
         setAuthError('')
+        window.setTimeout(() => { void checkAdmin(nextSession.user.id) }, 0)
+      } else {
+        setIsAdmin(false)
+        setAdminDashboardOpen(false)
       }
     })
     return () => subscription.unsubscribe()
@@ -126,6 +141,8 @@ export default function App() {
     if (error) setAuthError('Could not sign out. Please try again.')
     else {
       setAccountOpen(false)
+      setAdminDashboardOpen(false)
+      setIsAdmin(false)
       setBookings([])
       setAuthError('')
     }
@@ -150,20 +167,19 @@ export default function App() {
     setBookingBusy(true)
     setBookingError('')
     setBookingMessage('')
-    const { error } = await supabase.from('bookings').insert({
-      customer_name: name.trim(),
-      phone: phone.trim(),
-      preferred_date: date,
-      preferred_time: time,
-      location: location.trim(),
-      notes: notes.trim() || null,
-      ...(session ? { user_id: session.user.id } : {}),
+    const appointmentStart = new Date(`${date}T${time}:00+02:00`).toISOString()
+    const { error } = await supabase.rpc('request_booking', {
+      p_customer_name: name.trim(),
+      p_phone: phone.trim(),
+      p_appointment_start: appointmentStart,
+      p_location: location.trim(),
+      p_notes: notes.trim() || null,
     })
     setBookingBusy(false)
     if (error) {
-      setBookingError(error.message.includes('row-level security')
-        ? 'Your booking could not be submitted. Please sign in and try again.'
-        : 'Your booking could not be submitted. Please check your details and try again.')
+      setBookingError(error.message.includes('no longer available')
+        ? 'That appointment time has just been taken. Please choose another time.'
+        : error.message)
       return
     }
     setBookingMessage('Your appointment request has been sent. HAIRCULEES will contact you to confirm.')
@@ -217,6 +233,10 @@ export default function App() {
     )
   }
 
+  if (adminDashboardOpen && session && isAdmin) {
+    return <AdminDashboard session={session} onExit={() => setAdminDashboardOpen(false)} onSignOut={handleSignOut} />
+  }
+
   if (accountOpen && session) {
     return (
       <main className="page account-page">
@@ -251,7 +271,7 @@ export default function App() {
       <header className="brand">
         <img className="brand-mark" src={LOGO_DATA_URL} alt="HAIRCULEES profile logo" />
         <div><h1>HAIRCULEES</h1><p>MOBILE BARBER · KIGALI</p></div>
-        <div className="header-account">{session ? <button type="button" onClick={() => setAccountOpen(true)}>My account</button> : <><button type="button" onClick={() => openAuth('login')}>Log in</button><button className="signup-header" type="button" onClick={() => openAuth('signup')}>Sign up</button></>}</div>
+        <div className="header-account">{session ? <><button type="button" onClick={() => setAccountOpen(true)}>My account</button>{isAdmin && <button className="signup-header" type="button" onClick={() => { setAccountOpen(false); setAdminDashboardOpen(true) }}>Admin</button>}</> : <><button type="button" onClick={() => openAuth('login')}>Log in</button><button className="signup-header" type="button" onClick={() => openAuth('signup')}>Sign up</button></>}</div>
       </header>
 
       <section className="intro">
