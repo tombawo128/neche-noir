@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import './styles/auth.css'
-import './styles/auth.css'
 
 const LOGO_DATA_URL = 'data:image/webp;base64,UklGRvICAABXRUJQVlA4IOYCAACQDwCdASpeAGAAPwF4sFQrJyQkJWsxYCAJaQAW1h1lzORAnARwK4jVIjRvG/qCFDkwqOXc1l2Pts5nYqZWSJrVOvod/9IHMHDEdOQQztPf4AcbgrdkXQEzn5e7OOs5MI53x8ixcIXOD/Uc3iuHTtE9eG9sjM/coYR3n4dEypf6nRcNVwQAAP70u2n0jrimbsWIp6KGwvVRxZTooh23mgcQRRzbTeVtt/HlU+50+IbfKJiyufarT5jOp9Ymxq25qBvHY1uCUz+AcnI1B0MwBNY94xddP7P/5vG7gEfrt9UxYiSY5aeOjkgffayw7hZk2AWU0mEb00ENrAe56IoVS+CZNIj/u6vTnaT/1JSQ1JUKvylC/nsEMxXpscE3f5gBmlzWGar+qzBmpqWqkPQW2VAGdIjewe7MJZ3byvWmxBpO3KWEBVCMDCgh6eAxPRaFBDmpIbzy/CVyFVZuZlwnNug4yjmTI3cWHiOmWTUjO+APmtjAhSBKXHAt/3jrbZPIadYwVWNqeRcJ/6mPYgN+wdrGtWNAQC9/VTMKV9JY1Ly5oP+E3NICfGs6J9KZ94hGHsoVjfzC+T+EF+VLFlYOzA4b5a6t7xCvd9dJbFMPyO5Ydx8MP21WWoipwm403pS0nCWDwTwJu7tA8dQSK/blC/0hJ24iA+RztQ9EJs0H87kXapdPjS8AQH7PejjaX5/zuQ4orJxIzzVptQ0bAGNyo1pRo2fvF3slEHKofEtvBfuFomR5zzXMYPDWDQy6zjTiRl/T9z4LwknGrKK6bF0cMgS25jUVwaPmwmbB9EgiF86CLNMgfaTqplywvBAP+NrI9Bypo/cxWn1m7BD7ErxRwGSm22GiJaTeU7ibT+VDYBJGKPWqMUChdIhLpEfmpAqWmxcHJj1Tzf/3qHju7I0NuQavn5VBYgurGfPnvNsKGHEVkxUuP4HOdsPnF8dt0d4N/Squn5b6oSdgG+UU8PU9XQAAPOMkAAAA'
 
@@ -199,7 +198,7 @@ export default function App() {
           <div><h1>HAIRCULEES</h1><p>MOBILE BARBER · KIGALI</p></div>
         </header>
         <button className="text-back" type="button" onClick={() => setAuthScreen(null)}>← Back to website</button>
-        <section className="auth-panel">
+        <section className="auth-panel" key={authScreen}>
           <p className="eyebrow">YOUR HAIRCULEES ACCOUNT</p>
           <h2>{authScreen === 'signup' ? 'Create your account.' : 'Welcome back.'}</h2>
           <p className="auth-intro">{authScreen === 'signup' ? 'Sign up to keep your appointment details in one place.' : 'Log in to view and manage your appointment requests.'}</p>
