@@ -1,0 +1,34 @@
+/* Customer authentication and account screens */
+.header-account { margin-left: auto; display: flex; align-items: center; gap: 7px; }
+.header-account button, .auth-switch button, .account-heading button { border: 0; background: transparent; color: var(--gold); font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.header-account .signup-header { padding: 8px 10px; border: 1px solid var(--gold); }
+.auth-page, .account-page { min-height: 100vh; }
+.text-back { margin: 19px 0 0; padding: 7px 0; align-self: flex-start; border: 0; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
+.auth-panel, .account-panel { padding: 31px 0 42px; }
+.auth-panel h2, .account-panel h2 { margin: 0; font-size: 31px; line-height: 1.15; letter-spacing: -.045em; }
+.auth-intro, .account-email { margin: 10px 0 25px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.auth-form { display: grid; gap: 16px; }
+.auth-form label { display: grid; gap: 7px; color: #4e4a44; font-size: 11px; font-weight: 600; }
+.auth-form input { width: 100%; min-height: 47px; padding: 0 11px; border: 1px solid #dedad2; border-radius: 0; background: #fff; color: var(--ink); font-size: 12px; }
+.auth-form .book-button { margin-top: 5px; }
+.auth-switch { margin: 22px 0 0; color: var(--muted); font-size: 10px; text-align: center; }
+.auth-switch button { padding: 0 0 0 4px; }
+.form-message { padding: 11px 12px; font-size: 10px; line-height: 1.6; }
+.error-message { border: 1px solid #e4b9b4; background: #fff9f8; color: #9a3328; }
+.success-message { border: 1px solid #c7d9c4; background: #f8fcf7; color: #41643c; }
+.account-heading { margin: 26px 0 12px; padding: 13px 0; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.account-heading h3 { margin: 0; font-size: 14px; }
+.empty-state { padding: 18px 13px; border: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.7; }
+.appointment-list { display: grid; gap: 10px; }
+.appointment-card { padding: 14px; border: 1px solid var(--line); }
+.appointment-card > div { display: flex; justify-content: space-between; gap: 10px; }
+.appointment-card strong { font-size: 12px; }
+.appointment-card > div span, .appointment-card p { color: var(--muted); font-size: 10px; }
+.appointment-card p { margin: 9px 0; }
+.status { display: inline-block; padding: 4px 7px; background: #f5f1e8; color: #8b6a31; font-size: 8px; text-transform: capitalize; }
+.status-confirmed { background: #edf5ed; color: #416b43; }
+.status-cancelled { background: #fbefed; color: #9a453c; }
+.status-completed { background: #eef1f5; color: #536273; }
+.signout-button { width: 100%; min-height: 44px; margin-top: 24px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 11px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+@media (max-width: 360px) { .brand { gap: 8px; } .brand h1 { font-size: 13px; } .header-account { gap: 4px; } .header-account button { font-size: 9px; } }
