@@ -11,9 +11,16 @@ export default function App() {
   const bookingSectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (bookingOpen) {
-      bookingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    if (!bookingOpen) return
+
+    const frame = window.requestAnimationFrame(() => {
+      const section = bookingSectionRef.current
+      if (!section) return
+      const top = section.getBoundingClientRect().top + window.scrollY - 24
+      window.scrollTo({ top, behavior: 'smooth' })
+    })
+
+    return () => window.cancelAnimationFrame(frame)
   }, [bookingOpen])
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
