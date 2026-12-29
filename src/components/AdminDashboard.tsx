@@ -18,6 +18,18 @@ type Booking = {
   created_at: string
   user_id: string | null
 }
+type Customer = {
+  key: string
+  name: string
+  phone: string
+  bookings: Booking[]
+  total: number
+  lastBooking: Booking
+  nextBooking: Booking | null
+  completed: number
+  pending: number
+}
+type CustomerFilter = 'all' | 'returning' | 'new' | 'inactive'
 type Page = 'overview' | 'bookings' | 'customers' | 'schedule' | 'analytics' | 'settings'
 
 const pages: { id: Page; label: string; icon: string }[] = [
@@ -55,6 +67,9 @@ export default function AdminDashboard({ session, onExit, onSignOut }: {
   const [newPassword, setNewPassword] = useState('')
   const [passwordMessage, setPasswordMessage] = useState('')
   const [passwordBusy, setPasswordBusy] = useState(false)
+  const [customerSearch, setCustomerSearch] = useState('')
+  const [customerFilter, setCustomerFilter] = useState<CustomerFilter>('all')
+  const [selectedCustomerKey, setSelectedCustomerKey] = useState<string | null>(null)
 
   const loadBookings = useCallback(async () => {
     if (!supabase) return
@@ -78,14 +93,52 @@ export default function AdminDashboard({ session, onExit, onSignOut }: {
     cancelled: bookings.filter(item => item.status === 'cancelled').length,
   }), [bookings])
 
-  const customers = useMemo(() => {
-    const unique = new Map<string, Booking>()
+  const customers = useMemo<Customer[]>(() => {
+    const groups = new Map<string, Booking[]>()
     bookings.forEach(item => {
-      const key = item.phone.trim() || item.id
-      if (!unique.has(key)) unique.set(key, item)
+      const key = item.phone.trim() || `booking:${item.id}`
+      groups.set(key, [...(groups.get(key) ?? []), item])
     })
-    return [...unique.values()]
+    return [...groups.entries()].map(([key, records]) => {
+      const ordered = [...records].sort((a, b) => {
+        const aTime = new Date(a.appointment_start || `${a.preferred_date}T${a.preferred_time || '00:00'}`).getTime()
+        const bTime = new Date(b.appointment_start || `${b.preferred_date}T${b.preferred_time || '00:00'}`).getTime()
+        return bTime - aTime
+      })
+      const now = Date.now()
+      const nextBooking = records
+        .filter(item => (item.status === 'pending' || item.status === 'confirmed') &&
+          new Date(item.appointment_start || `${item.preferred_date}T${item.preferred_time || '00:00'}`).getTime() >= now)
+        .sort((a, b) => new Date(a.appointment_start || a.preferred_date).getTime() - new Date(b.appointment_start || b.preferred_date).getTime())[0] ?? null
+      return {
+        key,
+        name: records.find(item => item.customer_name.trim())?.customer_name || 'Customer',
+        phone: records.find(item => item.phone.trim())?.phone || '',
+        bookings: ordered,
+        total: records.length,
+        lastBooking: ordered[0],
+        nextBooking,
+        completed: records.filter(item => item.status === 'completed').length,
+        pending: records.filter(item => item.status === 'pending').length,
+      }
+    }).sort((a, b) => new Date(b.lastBooking.created_at).getTime() - new Date(a.lastBooking.created_at).getTime())
   }, [bookings])
+
+  const filteredCustomers = useMemo(() => {
+    const term = customerSearch.trim().toLowerCase()
+    return customers.filter(customer => {
+      const matchesSearch = !term || customer.name.toLowerCase().includes(term) || customer.phone.toLowerCase().includes(term) || customer.bookings.some(item => item.location.toLowerCase().includes(term))
+      const matchesFilter = customerFilter === 'all' ||
+        (customerFilter === 'returning' && customer.total > 1) ||
+        (customerFilter === 'new' && customer.total === 1) ||
+        (customerFilter === 'inactive' && !customer.nextBooking && customer.bookings.every(item => item.status === 'completed' || item.status === 'cancelled'))
+      return matchesSearch && matchesFilter
+    })
+  }, [customers, customerSearch, customerFilter])
+
+  const selectedCustomer = customers.find(customer => customer.key === selectedCustomerKey) ?? null
+  const returningCustomers = customers.filter(customer => customer.total > 1).length
+  const newCustomers = customers.filter(customer => customer.total === 1).length
 
   const upcoming = useMemo(() => bookings.filter(item =>
     item.status === 'pending' || item.status === 'confirmed'
@@ -146,7 +199,38 @@ export default function AdminDashboard({ session, onExit, onSignOut }: {
             <section className="admin-panel"><div className="admin-panel-heading"><div><span>UP NEXT</span><h2>Upcoming appointments</h2></div><button onClick={() => setPage('schedule')}>Full schedule →</button></div><BookingTable items={upcoming.slice(0, 5)} loading={loading} onUpdate={updateStatus} busyId={busyId} /></section>
           </>}
           {page === 'bookings' && <section className="admin-panel"><div className="admin-panel-heading"><div><span>APPOINTMENT MANAGEMENT</span><h2>All booking requests</h2></div><button onClick={() => void loadBookings()}>Refresh ↻</button></div><BookingTable items={bookings} loading={loading} onUpdate={updateStatus} busyId={busyId} /></section>}
-          {page === 'customers' && <section className="admin-panel"><div className="admin-panel-heading"><div><span>CLIENT DIRECTORY</span><h2>Customers</h2></div><strong className="admin-total">{customers.length} customers</strong></div>{loading ? <p className="admin-empty">Loading customers…</p> : customers.length === 0 ? <p className="admin-empty">Customer details will appear here after the first booking.</p> : <div className="admin-customer-grid">{customers.map(item => <article key={item.id}><span className="admin-customer-avatar">{item.customer_name.slice(0,1).toUpperCase()}</span><div><strong>{item.customer_name}</strong><a href={`tel:${item.phone}`}>{item.phone}</a><small>{item.location}</small><small>{bookings.filter(b => b.phone === item.phone).length} booking(s)</small></div></article>)}</div>}</section>}
+          {page === 'customers' && <>
+            <div className="admin-stat-grid customer-stat-grid">
+              <article><span>Total customers</span><strong>{customers.length}</strong><small>Unique customer phone numbers</small></article>
+              <article><span>Returning customers</span><strong>{returningCustomers}</strong><small>More than one booking</small></article>
+              <article><span>First-time customers</span><strong>{newCustomers}</strong><small>One booking recorded</small></article>
+              <article><span>Customer bookings</span><strong>{bookings.length}</strong><small>Across all customers</small></article>
+            </div>
+            <section className="admin-panel">
+              <div className="admin-panel-heading"><div><span>CLIENT DIRECTORY</span><h2>Customer relationships</h2></div><strong className="admin-total">{filteredCustomers.length} of {customers.length} customers</strong></div>
+              <div className="admin-customer-tools">
+                <label className="admin-customer-search"><span>Search customers</span><input type="search" value={customerSearch} onChange={event => setCustomerSearch(event.target.value)} placeholder="Name, phone or service location" /></label>
+                <label className="admin-customer-filter"><span>Customer type</span><select value={customerFilter} onChange={event => setCustomerFilter(event.target.value as CustomerFilter)}><option value="all">All customers</option><option value="returning">Returning</option><option value="new">First-time</option><option value="inactive">Inactive</option></select></label>
+              </div>
+              {loading ? <p className="admin-empty">Loading customers…</p> : customers.length === 0 ? <p className="admin-empty">Customer details will appear here after the first booking.</p> : filteredCustomers.length === 0 ? <p className="admin-empty">No customers match those search or filter settings.</p> : <div className="admin-customer-directory">
+                {filteredCustomers.map(customer => <article className="admin-customer-row" key={customer.key}>
+                  <span className="admin-customer-avatar">{customer.name.slice(0,1).toUpperCase()}</span>
+                  <div className="admin-customer-identity"><strong>{customer.name}</strong><a href={customer.phone ? `tel:${customer.phone}` : undefined}>{customer.phone || 'No phone recorded'}</a><small>{customer.total > 1 ? 'Returning customer' : 'First booking'}</small></div>
+                  <div className="admin-customer-meta"><span>{customer.total} booking{customer.total === 1 ? '' : 's'}</span><small>Last booking: {dateLabel(customer.lastBooking.appointment_start, customer.lastBooking.preferred_date)}</small></div>
+                  <div className="admin-customer-meta"><span>{customer.nextBooking ? 'Upcoming appointment' : 'No upcoming appointment'}</span><small>{customer.nextBooking ? dateLabel(customer.nextBooking.appointment_start, customer.nextBooking.preferred_date) : '—'}</small></div>
+                  <div className="admin-customer-actions"><button onClick={() => setSelectedCustomerKey(customer.key)}>View profile</button>{customer.phone && <a href={`https://wa.me/${customer.phone.replace(/\\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>}</div>
+                </article>)}
+              </div>}
+            </section>
+            {selectedCustomer && <div className="admin-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedCustomerKey(null) }}>
+              <section className="admin-customer-modal" role="dialog" aria-modal="true" aria-labelledby="customer-profile-title">
+                <div className="admin-panel-heading"><div><span>CUSTOMER PROFILE</span><h2 id="customer-profile-title">{selectedCustomer.name}</h2></div><button className="admin-customer-close" onClick={() => setSelectedCustomerKey(null)} aria-label="Close customer profile">×</button></div>
+                <div className="admin-profile-contact"><span className="admin-customer-avatar">{selectedCustomer.name.slice(0,1).toUpperCase()}</span><div><strong>{selectedCustomer.phone || 'No phone recorded'}</strong><small>{selectedCustomer.total > 1 ? 'Returning customer' : 'First-time customer'}</small></div><div className="admin-profile-actions">{selectedCustomer.phone && <><a href={`tel:${selectedCustomer.phone}`}>Call</a><a href={`https://wa.me/${selectedCustomer.phone.replace(/\\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp</a></>}</div></div>
+                <div className="admin-profile-stats"><article><strong>{selectedCustomer.total}</strong><small>Total bookings</small></article><article><strong>{selectedCustomer.completed}</strong><small>Completed</small></article><article><strong>{selectedCustomer.pending}</strong><small>Pending</small></article></div>
+                <div className="admin-profile-section"><h3>Booking history</h3><div className="admin-profile-history">{selectedCustomer.bookings.map(item => <article key={item.id}><div><strong>{dateLabel(item.appointment_start, item.preferred_date)}</strong><small>{item.location}</small>{item.notes && <small>Note: {item.notes}</small>}</div><StatusPill status={item.status} /></article>)}</div></div>
+              </section>
+            </div>}
+          </>}
           {page === 'schedule' && <section className="admin-panel"><div className="admin-panel-heading"><div><span>YOUR DIARY</span><h2>Appointment schedule</h2></div><button onClick={() => void loadBookings()}>Refresh ↻</button></div>{loading ? <p className="admin-empty">Loading schedule…</p> : upcoming.length === 0 ? <p className="admin-empty">No upcoming appointments at the moment.</p> : <div className="admin-schedule-list">{upcoming.map(item => <article key={item.id}><div className="admin-schedule-date"><strong>{dateLabel(item.appointment_start, item.preferred_date)}</strong><span>{item.appointment_start && item.appointment_end ? '2h 30m reserved' : item.preferred_time}</span></div><div><strong>{item.customer_name}</strong><small>{item.phone} · {item.location}</small></div><StatusPill status={item.status} /></article>)}</div>}</section>}
           {page === 'analytics' && <section className="admin-panel"><div className="admin-panel-heading"><div><span>BUSINESS PERFORMANCE</span><h2>Booking analytics</h2></div></div><div className="admin-stat-grid analytics-stats"><article><span>Total requests</span><strong>{counts.total}</strong></article><article><span>Confirmed rate</span><strong>{counts.total ? Math.round((counts.confirmed + counts.completed) / counts.total * 100) : 0}%</strong></article><article><span>Cancelled</span><strong>{counts.cancelled}</strong></article><article><span>Pending</span><strong>{counts.pending}</strong></article></div><p className="admin-note">These figures are calculated from real booking records. Revenue reporting is not enabled because service prices have not been configured.</p></section>}
           {page === 'settings' && <div className="admin-settings-grid"><section className="admin-panel"><div className="admin-panel-heading"><div><span>ACCOUNT SECURITY</span><h2>Change password</h2></div></div><form className="admin-password-form" onSubmit={changePassword}><label>New password<input type="password" minLength={8} autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder="At least 8 characters" required /></label><button disabled={passwordBusy}>{passwordBusy ? 'Updating…' : 'Update password'}</button>{passwordMessage && <p role="status">{passwordMessage}</p>}</form></section><section className="admin-panel"><div className="admin-panel-heading"><div><span>BUSINESS DETAILS</span><h2>Service information</h2></div></div><div className="admin-detail-list"><p><span>Business</span><strong>NECHE NOIR / HAIRCULEES</strong></p><p><span>Service area</span><strong>Kigali, Rwanda</strong></p><p><span>Appointment block</span><strong>2 hours + 30 minutes travel</strong></p><p><span>Confirmation</span><strong>Manually approved by barber</strong></p></div></section></div>}
