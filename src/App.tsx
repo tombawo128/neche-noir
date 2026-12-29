@@ -10,6 +10,7 @@ type Booking = {
   id: string
   preferred_date: string
   preferred_time: string
+  appointment_start?: string | null
   location: string
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
   created_at: string
@@ -77,7 +78,7 @@ export default function App() {
     let active = true
     setBookingsLoading(true)
     supabase.from('bookings')
-      .select('id, preferred_date, preferred_time, location, status, created_at')
+      .select('id, preferred_date, preferred_time, appointment_start, location, status, created_at')
       .eq('user_id', session.user.id)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -253,7 +254,7 @@ export default function App() {
           {bookingsLoading ? <p className="empty-state">Loading your appointments…</p> : bookings.length === 0 ? <p className="empty-state">No appointments yet. Your confirmed booking requests will appear here.</p> : (
             <div className="appointment-list">
               {bookings.map(booking => <article className="appointment-card" key={booking.id}>
-                <div><strong>{new Date(booking.preferred_date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</strong><span>{booking.preferred_time}</span></div>
+                <div><strong>{new Date(booking.preferred_date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</strong><span>{booking.appointment_start ? new Date(booking.appointment_start).toLocaleTimeString('en-GB', { timeZone: 'Africa/Kigali', hour: '2-digit', minute: '2-digit' }) : booking.preferred_time}</span></div>
                 <p>{booking.location}</p><small className={'status status-' + booking.status}>{booking.status}</small>
               </article>)}
             </div>
@@ -301,7 +302,7 @@ export default function App() {
           <form className="booking-form" onSubmit={handleBooking}>
             <label>Your name<input value={name} onChange={event => setName(event.target.value)} placeholder="Enter your name" autoComplete="name" required /></label>
             <label>Phone number<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} placeholder="+250 ..." autoComplete="tel" required /></label>
-            <div className="form-row"><label>Preferred date<input type="date" min={todayLocal()} value={date} onChange={event => setDate(event.target.value)} required /></label><label>Preferred time<select value={time} onChange={event => setTime(event.target.value)} required><option value="">Select time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label></div>
+            <div className="form-row"><label>Preferred date<input type="date" min={todayLocal()} value={date} onChange={event => setDate(event.target.value)} required /></label><label>Preferred time<input type="time" value={time} onChange={event => setTime(event.target.value)} required /></label></div>
             <label>Where should the barber come?<input value={location} onChange={event => setLocation(event.target.value)} placeholder="Your area in Kigali" required /></label>
             <label>Additional details <span className="optional">(optional)</span><textarea rows={3} value={notes} onChange={event => setNotes(event.target.value)} placeholder="Any extra instructions..." /></label>
             <button className="book-button submit-button" type="submit" disabled={bookingBusy}>{bookingBusy ? 'Sending request…' : 'Send appointment request'} <span>→</span></button>
