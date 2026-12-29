@@ -37,17 +37,18 @@ export default function App() {
   const bookingSectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (!supabase) return
+    const client = supabase
+    if (!client) return
     const checkAdmin = async (userId: string) => {
-      const { data, error } = await supabase.rpc('is_barber_admin')
+      const { data, error } = await client.rpc('is_barber_admin')
       setIsAdmin(!error && data === true)
       if (!userId) setIsAdmin(false)
     }
-    supabase.auth.getSession().then(({ data }) => {
+    client.auth.getSession().then(({ data }) => {
       setSession(data.session)
       if (data.session) void checkAdmin(data.session.user.id)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
       if (nextSession) {
         setAuthScreen(null)
