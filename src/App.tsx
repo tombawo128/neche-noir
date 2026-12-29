@@ -31,7 +31,7 @@ export default function App() {
       <header className="brand">
         <img className="brand-mark" src="https://p19-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/21c30627dd140ec1ca3fd3af237ea9f2~tplv-tiktokx-cropcenter:1080:1080.jpeg" alt="HAIRCULEES profile logo" />
         <div>
-          <h1>NECHE NOIR</h1>
+          <h1>HAIRCULEES</h1>
           <p>MOBILE BARBER · KIGALI</p>
         </div>
       </header>
@@ -131,7 +131,7 @@ export default function App() {
         </section>
       )}
 
-      <footer>NECHE NOIR <span>·</span> KIGALI, RWANDA</footer>
+      <footer>HAIRCULEES <span>·</span> KIGALI, RWANDA</footer>
     </main>
   )
 }
