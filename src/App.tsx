@@ -29,7 +29,7 @@ export default function App() {
   return (
     <main className="page" id="top">
       <header className="brand">
-        <div className="brand-mark">NN</div>
+        <img className="brand-mark" src="https://p19-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/21c30627dd140ec1ca3fd3af237ea9f2~tplv-tiktokx-cropcenter:1080:1080.jpeg" alt="HAIRCULEES profile logo" />
         <div>
           <h1>NECHE NOIR</h1>
           <p>MOBILE BARBER · KIGALI</p>
@@ -53,6 +53,33 @@ export default function App() {
             Book an appointment <span>→</span>
           </button>
         </div>
+      </section>
+
+
+      <section className="work" aria-labelledby="work-title">
+        <div className="work-heading">
+          <p className="eyebrow">RECENT WORK</p>
+          <h2 id="work-title">The work speaks.</h2>
+          <p>Real cuts and transformations by HAIRCULEES.</p>
+        </div>
+        <div className="work-grid">
+          <a className="work-card" href="https://www.tiktok.com/@_hairculees/video/7719649581297896724" target="_blank" rel="noreferrer">
+            <img src="https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/osFqcIhQD1eJ4CBSgEfMAOAAPFdQApBEipmRoX~tplv-tiktokx-origin.image" alt="HAIRCULEES haircut transformation" loading="lazy" />
+            <span className="play-mark" aria-hidden="true">▶</span>
+            <span className="work-caption">Haircut transformation <small>Watch on TikTok ↗</small></span>
+          </a>
+          <a className="work-card" href="https://www.tiktok.com/@_hairculees/video/7715595468121574708" target="_blank" rel="noreferrer">
+            <img src="https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/oQaDQKcRpEX3L9DdBAgFUoAxQfePpoEByFbxGA~tplv-tiktokx-origin.image" alt="HAIRCULEES low taper fade" loading="lazy" />
+            <span className="play-mark" aria-hidden="true">▶</span>
+            <span className="work-caption">Low taper fade <small>Watch on TikTok ↗</small></span>
+          </a>
+          <a className="work-card" href="https://www.tiktok.com/@_hairculees/video/7715582477317836038" target="_blank" rel="noreferrer">
+            <img src="https://p19-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/oQBhAKA4IBYkPEiiHfItCF5A1oQ7Nw6hAHAAi1~tplv-tiktokx-origin.image" alt="HAIRCULEES clean mid fade" loading="lazy" />
+            <span className="play-mark" aria-hidden="true">▶</span>
+            <span className="work-caption">Clean mid fade <small>Watch on TikTok ↗</small></span>
+          </a>
+        </div>
+        <a className="tiktok-link" href="https://www.tiktok.com/@_hairculees" target="_blank" rel="noreferrer">See more on TikTok ↗</a>
       </section>
 
       {bookingOpen && (
