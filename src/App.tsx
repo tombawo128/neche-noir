@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 
+const LOGO_DATA_URL = 'data:image/webp;base64,UklGRvICAABXRUJQVlA4IOYCAACQDwCdASpeAGAAPwF4sFQrJyQkJWsxYCAJaQAW1h1lzORAnARwK4jVIjRvG/qCFDkwqOXc1l2Pts5nYqZWSJrVOvod/9IHMHDEdOQQztPf4AcbgrdkXQEzn5e7OOs5MI53x8ixcIXOD/Uc3iuHTtE9eG9sjM/coYR3n4dEypf6nRcNVwQAAP70u2n0jrimbsWIp6KGwvVRxZTooh23mgcQRRzbTeVtt/HlU+50+IbfKJiyufarT5jOp9Ymxq25qBvHY1uCUz+AcnI1B0MwBNY94xddP7P/5vG7gEfrt9UxYiSY5aeOjkgffayw7hZk2AWU0mEb00ENrAe56IoVS+CZNIj/u6vTnaT/1JSQ1JUKvylC/nsEMxXpscE3f5gBmlzWGar+qzBmpqWqkPQW2VAGdIjewe7MJZ3byvWmxBpO3KWEBVCMDCgh6eAxPRaFBDmpIbzy/CVyFVZuZlwnNug4yjmTI3cWHiOmWTUjO+APmtjAhSBKXHAt/3jrbZPIadYwVWNqeRcJ/6mPYgN+wdrGtWNAQC9/VTMKV9JY1Ly5oP+E3NICfGs6J9KZ94hGHsoVjfzC+T+EF+VLFlYOzA4b5a6t7xCvd9dJbFMPyO5Ydx8MP21WWoipwm403pS0nCWDwTwJu7tA8dQSK/blC/0hJ24iA+RztQ9EJs0H87kXapdPjS8AQH7PejjaX5/zuQ4orJxIzzVptQ0bAGNyo1pRo2fvF3slEHKofEtvBfuFomR5zzXMYPDWDQy6zjTiRl/T9z4LwknGrKK6bF0cMgS25jUVwaPmwmbB9EgiF86CLNMgfaTqplywvBAP+NrI9Bypo/cxWn1m7BD7ErxRwGSm22GiJaTeU7ibT+VDYBJGKPWqMUChdIhLpEfmpAqWmxcHJj1Tzf/3qHju7I0NuQavn5VBYgurGfPnvNsKGHEVkxUuP4HOdsPnF8dt0d4N/Squn5b6oSdgG+UU8PU9XQAAPOMkAAAA'
+
 type Booking = {
   id: string
   preferred_date: string
@@ -191,7 +193,7 @@ export default function App() {
     return (
       <main className="page auth-page">
         <header className="brand">
-          <img className="brand-mark" src="data:image/webp;base64,UklGRvICAABXRUJQVlA4IOYCAACQDwCdASpeAGAAPwF4sFQrJyQkJWsxYCAJaQAW1h1lzORAnARwK4jVIjRvG/qCFDkwqOXc1l2Pts5nYqZWSJrVOvod/9IHMHDEdOQQztPf4AcbgrdkXQEzn5e7OOs5MI53x8ixcIXOD/Uc3iuHTtE9eG9sjM/coYR3n4dEypf6nRcNVwQAAP70u2n0jrimbsWIp6KGwvVRxZTooh23mgcQRRzbTeVtt/HlU+50+IbfKJiyufarT5jOp9Ymxq25qBvHY1uCUz+AcnI1B0MwBNY94xddP7P/5vG7gEfrt9UxYiSY5aeOjkgffayw7hZk2AWU0mEb00ENrAe56IoVS+CZNIj/u6vTnaT/1JSQ1JUKvylC/nsEMxXpscE3f5gBmlzWGar+qzBmpqWqkPQW2VAGdIjewe7MJZ3byvWmxBpO3KWEBVCMDCgh6eAxPRaFBDmpIbzy/CVyFVZuZlwnNug4yjmTI3cWHiOmWTUjO+APmtjAhSBKXHAt/3jrbZPIadYwVWNqeRcJ/6mPYgN+wdrGtWNAQC9/VTMKV9JY1Ly5oP+E3NICfGs6J9KZ94hGHsoVjfzC+T+EF+VLFlYOzA4b5a6t7xCvd9dJbFMPyO5Ydx8MP21WWoipwm403pS0nCWDwTwJu7tA8dQSK/blC/0hJ24iA+RztQ9EJs0H87kXapdPjS8AQH7PejjaX5/zuQ4orJxIzzVptQ0bAGNyo1pRo2fvF3slEHKofEtvBfuFomR5zzXMYPDWDQy6zjTiRl/T9z4LwknGrKK6bF0cMgS25jUVwaPmwmbB9EgiF86CLNMgfaTqplywvBAP+NrI9Bypo/cxWn1m7BD7ErxRwGSm22GiJaTeU7ibT+VDYBJGKPWqMUChdIhLpEfmpAqWmxcHJj1Tzf/3qHju7I0NuQavn5VBYgurGfPnvNsKGHEVkxUuP4HOdsPnF8dt0d4N/Squn5b6oSdgG+UU8PU9XQAAPOMkAAAA" alt="HAIRCULEES profile logo" />
+          <img className="brand-mark" src={LOGO_DATA_URL} alt="HAIRCULEES profile logo" />
           <div><h1>HAIRCULEES</h1><p>MOBILE BARBER · KIGALI</p></div>
         </header>
         <button className="text-back" type="button" onClick={() => setAuthScreen(null)}>← Back to website</button>
@@ -218,7 +220,7 @@ export default function App() {
     return (
       <main className="page account-page">
         <header className="brand">
-          <img className="brand-mark" src="data:image/webp;base64,UklGRvICAABXRUJQVlA4IOYCAACQDwCdASpeAGAAPwF4sFQrJyQkJWsxYCAJaQAW1h1lzORAnARwK4jVIjRvG/qCFDkwqOXc1l2Pts5nYqZWSJrVOvod/9IHMHDEdOQQztPf4AcbgrdkXQEzn5e7OOs5MI53x8ixcIXOD/Uc3iuHTtE9eG9sjM/coYR3n4dEypf6nRcNVwQAAP70u2n0jrimbsWIp6KGwvVRxZTooh23mgcQRRzbTeVtt/HlU+50+IbfKJiyufarT5jOp9Ymxq25qBvHY1uCUz+AcnI1B0MwBNY94xddP7P/5vG7gEfrt9UxYiSY5aeOjkgffayw7hZk2AWU0mEb00ENrAe56IoVS+CZNIj/u6vTnaT/1JSQ1JUKvylC/nsEMxXpscE3f5gBmlzWGar+qzBmpqWqkPQW2VAGdIjewe56IoVS+CZNIj/u6vTnaT/1JSQ1JUKvylC/nsEMxXpscE3f5gBmlzWGar+qzBmpqWqkPQW2VAGdIjewe7MJZ3byvWmxBpO3KWEBVCMDCgh6eAxPRaFBDmpIbzy/CVyFVZuZlwnNug4yjmTI3cWHiOmWTUjO+APmtjAhSBKXHAt/3jrbZPIadYwVWNqeRcJ/6mPYgN+wdrGtWNAQC9/VTMKV9JY1Ly5oP+E3NICfGs6J9KZ94hGHsoVjfzC+T+EF+VLFlYOzA4b5a6t7xCvd9dJbFMPyO5Ydx8MP21WWoipwm403pS0nCWDwTwJu7tA8dQSK/blC/0hJ24iA+RztQ9EJs0H87kXapdPjS8AQH7PejjaX5/zuQ4orJxIzzVptQ0bAGNyo1pRo2fvF3slEHKofEtvBfuFomR5zzXMYPDWDQy6zjTiRl/T9z4LwknGrKK6bF0cMgS25jUVwaPmwmbB9EgiF86CLNMgfaTqplywvBAP+NrI9Bypo/cxWn1m7BD7ErxRwGSm22GiJaTeU7ibT+VDYBJGKPWqMUChdIhLpEfmpAqWmxcHJj1Tzf/3qHju7I0NuQavn5VBYgurGfPnvNsKGHEVkxUuP4HOdsPnF8dt0d4N/Squn5b6oSdgG+UU8PU9XQAAPOMkAAAA" alt="HAIRCULEES profile logo" />
+          <img className="brand-mark" src={LOGO_DATA_URL} alt="HAIRCULEES profile logo" />
           <div><h1>HAIRCULEES</h1><p>MY ACCOUNT</p></div>
         </header>
         <button className="text-back" type="button" onClick={() => setAccountOpen(false)}>← Back to website</button>
@@ -246,7 +248,7 @@ export default function App() {
   return (
     <main className="page" id="top">
       <header className="brand">
-        <img className="brand-mark" src="data:image/webp;base64,UklGRvICAABXRUJQVlA4IOYCAACQDwCdASpeAGAAPwF4sFQrJyQkJWsxYCAJaQAW1h1lzORAnARwK4jVIjRvG/qCFDkwqOXc1l2Pts5nYqZWSJrVOvod/9IHMHDEdOQQztPf4AcbgrdkXQEzn5e7OOs5MI53x8ixcIXOD/Uc3iuHTtE9eG9sjM/coYR3n4dEypf6nRcNVwQAAP70u2n0jrimbsWIp6KGwvVRxZTooh23mgcQRRzbTeVtt/HlU+50+IbfKJiyufarT5jOp9Ymxq25qBvHY1uCUz+AcnI1B0MwBNY94xddP7P/5vG7gEfrt9UxYiSY5aeOjkgffayw7hZk2AWU0mEb00ENrAe56IoVS+CZNIj/u6vTnaT/1JSQ1JUKvylC/nsEMxXpscE3f5gBmlzWGar+qzBmpqWqkPQW2VAGdIjewe7MJZ3byvWmxBpO3KWEBVCMDCgh6eAxPRaFBDmpIbzy/CVyFVZuZlwnNug4yjmTI3cWHiOmWTUjO+APmtjAhSBKXHAt/3jrbZPIadYwVWNqeRcJ/6mPYgN+wdrGtWNAQC9/VTMKV9JY1Ly5oP+E3NICfGs6J9KZ94hGHsoVjfzC+T+EF+VLFlYOzA4b5a6t7xCvd9dJbFMPyO5Ydx8MP21WWoipwm403pS0nCWDwTwJu7tA8dQSK/blC/0hJ24iA+RztQ9EJs0H87kXapdPjS8AQH7PejjaX5/zuQ4orJxIzzVptQ0bAGNyo1pRo2fvF3slEHKofEtvBfuFomR5zzXMYPDWDQy6zjTiRl/T9z4LwknGrKK6bF0cMgS25jUVwaPmwmbB9EgiF86CLNMgfaTqplywvBAP+NrI9Bypo/cxWn1m7BD7ErxRwGSm22GiJaTeU7ibT+VDYBJGKPWqMUChdIhLpEfmpAqWmxcHJj1Tzf/3qHju7I0NuQavn5VBYgurGfPnvNsKGHEVkxUuP4HOdsPnF8dt0d4N/Squn5b6oSdgG+UU8PU9XQAAPOMkAAAA" alt="HAIRCULEES profile logo" />
+        <img className="brand-mark" src={LOGO_DATA_URL} alt="HAIRCULEES profile logo" />
         <div><h1>HAIRCULEES</h1><p>MOBILE BARBER · KIGALI</p></div>
         <div className="header-account">{session ? <button type="button" onClick={() => setAccountOpen(true)}>My account</button> : <><button type="button" onClick={() => openAuth('login')}>Log in</button><button className="signup-header" type="button" onClick={() => openAuth('signup')}>Sign up</button></>}</div>
       </header>
