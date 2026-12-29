@@ -89,7 +89,7 @@ export default function App() {
         setBookingsLoading(false)
       })
     return () => { active = false }
-  }, [session, accountOpen])
+  }, [session, accountOpen, bookingOpen])
 
   const displayName = session?.user.user_metadata?.full_name?.toString().trim() || session?.user.email || 'Customer'
 
@@ -191,6 +191,7 @@ export default function App() {
     setTime('')
     setLocation('')
     setNotes('')
+    setBookingOpen(false)
     if (session) setAccountOpen(true)
   }
 
@@ -251,7 +252,7 @@ export default function App() {
           <p className="eyebrow">CUSTOMER ACCOUNT</p>
           <h2>Hello, {displayName.split(' ')[0]}.</h2>
           <p className="account-email">{session.user.email}</p>
-          <div className="account-heading"><h3>Your appointments</h3><button type="button" onClick={() => { setAccountOpen(false); setBookingOpen(true) }}>Book a visit +</button></div>
+          <div className="account-heading"><h3>Your appointments</h3><button type="button" onClick={() => setBookingOpen(true)}>Book a visit +</button></div>
           {bookingsLoading ? <p className="empty-state">Loading your appointments…</p> : bookings.length === 0 ? <p className="empty-state">No appointments yet. Your confirmed booking requests will appear here.</p> : (
             <div className="appointment-list">
               {bookings.map(booking => <article className="appointment-card" key={booking.id}>
@@ -259,6 +260,22 @@ export default function App() {
                 <p>{booking.location}</p><small className={'status status-' + booking.status}>{booking.status}</small>
               </article>)}
             </div>
+          )}
+          {bookingOpen && (
+            <section ref={bookingSectionRef} className="booking account-booking" id="booking" aria-labelledby="account-booking-title">
+              <div className="booking-heading"><div><p className="eyebrow">APPOINTMENT REQUEST</p><h2 id="account-booking-title">Book your visit</h2></div><button className="close-button" type="button" onClick={closeBooking}>Close ×</button></div>
+              <form className="booking-form" onSubmit={handleBooking}>
+                <label>Your name<input value={name} onChange={event => setName(event.target.value)} placeholder="Enter your name" autoComplete="name" required /></label>
+                <label>Phone number<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} placeholder="+250 ..." autoComplete="tel" required /></label>
+                <div className="form-row"><label>Preferred date<input type="date" min={todayLocal()} value={date} onChange={event => setDate(event.target.value)} required /></label><label>Preferred time<input type="time" value={time} onChange={event => setTime(event.target.value)} required /></label></div>
+                <label>Where should the barber come?<input value={location} onChange={event => setLocation(event.target.value)} placeholder="Your area in Kigali" required /></label>
+                <label>Additional details <span className="optional">(optional)</span><textarea rows={3} value={notes} onChange={event => setNotes(event.target.value)} placeholder="Any extra instructions..." /></label>
+                <button className="book-button submit-button" type="submit" disabled={bookingBusy}>{bookingBusy ? 'Sending request…' : 'Send appointment request'} <span>→</span></button>
+                {bookingError && <p className="form-message error-message" role="alert">{bookingError}</p>}
+                {bookingMessage && <p className="form-message success-message" role="status">{bookingMessage}</p>}
+                <p className="notice">Your request will be saved to your account.</p>
+              </form>
+            </section>
           )}
           {authError && <p className="form-message error-message" role="alert">{authError}</p>}
           <button className="signout-button" type="button" onClick={handleSignOut}>Log out</button>
