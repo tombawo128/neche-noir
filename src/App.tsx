@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react'
+import { useState, type FormEvent } from 'react'
 
 const services = [
   { number: '01', name: 'The Signature Cut', detail: 'A clean, tailored haircut finished to your style.', duration: '45–60 MIN', tag: 'MOST REQUESTED', icon: '✳' },
