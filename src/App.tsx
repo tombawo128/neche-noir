@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 function todayLocal() {
   const now = new Date()
@@ -8,6 +8,13 @@ function todayLocal() {
 
 export default function App() {
   const [bookingOpen, setBookingOpen] = useState(false)
+  const bookingSectionRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (bookingOpen) {
+      bookingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [bookingOpen])
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [date, setDate] = useState('')
@@ -83,7 +90,7 @@ export default function App() {
       </section>
 
       {bookingOpen && (
-        <section className="booking" id="booking" aria-labelledby="booking-title">
+        <section ref={bookingSectionRef} className="booking" id="booking" aria-labelledby="booking-title">
           <div className="booking-heading">
             <div>
               <p className="eyebrow">APPOINTMENT REQUEST</p>
