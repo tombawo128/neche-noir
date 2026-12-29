@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import '../styles/admin.css'
@@ -105,7 +105,7 @@ export default function AdminDashboard({ session, onExit, onSignOut }: {
     await loadBookings()
   }
 
-  async function changePassword(event: React.FormEvent<HTMLFormElement>) {
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase || newPassword.length < 8) return
     setPasswordBusy(true)
