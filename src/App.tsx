@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { supabase } from './lib/supabase'
 
 function todayLocal() {
   const now = new Date()
@@ -28,16 +29,42 @@ export default function App() {
   const [time, setTime] = useState('')
   const [location, setLocation] = useState('')
   const [notes, setNotes] = useState('')
-  const [previewReady, setPreviewReady] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [bookingMessage, setBookingMessage] = useState('')
 
-  function handlePreview(event: FormEvent<HTMLFormElement>) {
+  async function handleBookingSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setPreviewReady(true)
+    setBookingMessage('')
+    if (!supabase) {
+      setBookingMessage('Booking is temporarily unavailable. Please contact the barber directly.')
+      return
+    }
+    setIsSubmitting(true)
+    const appointmentStart = new Date(date + 'T' + time + ':00+02:00').toISOString()
+    const { error } = await supabase.rpc('request_booking', {
+      p_customer_name: name,
+      p_phone: phone,
+      p_appointment_start: appointmentStart,
+      p_location: location,
+      p_notes: notes || null,
+    })
+    setIsSubmitting(false)
+    if (error) {
+      setBookingMessage(error.message.includes('no longer available') ? 'That appointment time has just been taken. Please choose another time.' : error.message)
+      return
+    }
+    setBookingMessage('Your appointment request has been sent. It is pending the barber’s approval. We will contact you to confirm.')
+    setName('')
+    setPhone('')
+    setDate('')
+    setTime('')
+    setLocation('')
+    setNotes('')
   }
 
   function closeBooking() {
     setBookingOpen(false)
-    setPreviewReady(false)
+    setBookingMessage('')
   }
 
   return (
@@ -106,9 +133,9 @@ export default function App() {
             <button className="close-button" type="button" onClick={closeBooking}>Close ×</button>
           </div>
 
-          <form className="booking-form" onSubmit={handlePreview}>
+          <form className="booking-form" onSubmit={handleBookingSubmit}>
             <label>Your name
-              <input value={name} onChange={event => { setName(event.target.value); setPreviewReady(false) }} placeholder="Enter your name" autoComplete="name" required />
+              <input value={name} onChange={event => { setName(event.target.value); setBookingMessage('') }} placeholder="Enter your name" autoComplete="name" required />
             </label>
             <label>Phone number
               <input type="tel" value={phone} onChange={event => { setPhone(event.target.value); setPreviewReady(false) }} placeholder="+250 ..." autoComplete="tel" required />
@@ -118,12 +145,7 @@ export default function App() {
                 <input type="date" min={todayLocal()} value={date} onChange={event => { setDate(event.target.value); setPreviewReady(false) }} required />
               </label>
               <label>Preferred time
-                <select value={time} onChange={event => { setTime(event.target.value); setPreviewReady(false) }} required>
-                  <option value="">Select time</option>
-                  <option>Morning</option>
-                  <option>Afternoon</option>
-                  <option>Evening</option>
-                </select>
+                <input type="time" value={time} onChange={event => { setTime(event.target.value); setBookingMessage('') }} required />
               </label>
             </div>
             <label>Where should the barber come?
@@ -132,15 +154,11 @@ export default function App() {
             <label>Additional details <span className="optional">(optional)</span>
               <textarea rows={3} value={notes} onChange={event => { setNotes(event.target.value); setPreviewReady(false) }} placeholder="Any extra instructions..." />
             </label>
-            <button className="book-button submit-button" type="submit">Review appointment <span>→</span></button>
-            <p className="notice">Booking submission and confirmations will be connected in the next phase.</p>
-            {previewReady && (
-              <div className="preview" role="status">
-                <strong>Appointment details ready</strong>
-                <p>{name} · {date} · {time} · {location}</p>
-                <small>This is only a preview. Your request has not been sent.</small>
-              </div>
-            )}
+            <button className="book-button submit-button" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Sending request…' : 'Request appointment'} <span>→</span>
+            </button>
+            <p className="notice">Appointments take 2 hours, with a 30-minute travel buffer. Requests are confirmed by the barber.</p>
+            {bookingMessage && <div className="preview" role="status">{bookingMessage}</div>}
           </form>
         </section>
       )}
