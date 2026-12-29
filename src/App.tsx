@@ -35,9 +35,7 @@ export default function App() {
     setPreviewReady(true)
   }
 
-  const selectedService = services.find((item) => item.name === service)
-
-  return (
+    return (
     <main className="site-frame" id="top">
       <div className="announcement"><span className="announcement-dot" /> PRIVATE MOBILE GROOMING · KIGALI, RWANDA</div>
 
@@ -121,13 +119,13 @@ export default function App() {
         <form className="booking-form" onSubmit={handlePreview}>
           <label>YOUR NAME<input value={name} onChange={(event) => { setName(event.target.value); setPreviewReady(false) }} placeholder="Enter your name" autoComplete="name" required /></label>
           <label>PHONE / WHATSAPP<input value={phone} onChange={(event) => { setPhone(event.target.value); setPreviewReady(false) }} placeholder="+250 ..." type="tel" autoComplete="tel" required /></label>
-          <label>SELECT YOUR SERVICE<select value={service} onChange={(event) => { setService(event.target.value); setPreviewReady(false) }} required><option value="" disabled>Choose a service</option>{services.map((item) => <option key={item.number} value={item.name}>{item.name}</option>)}</select></label>
+          <label>DESCRIBE THE STYLE YOU WANT<input type="text" value={service} onChange={(event) => { setService(event.target.value); setPreviewReady(false) }} placeholder="e.g. Low taper fade, waves, beard shape-up..." required /></label>
           <div className="form-row"><label>PREFERRED DATE<input type="date" min={todayLocal()} value={date} onChange={(event) => { setDate(event.target.value); setPreviewReady(false) }} required /></label><label>PREFERRED TIME<select value={time} onChange={(event) => { setTime(event.target.value); setPreviewReady(false) }} required><option value="" disabled>Select time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label></div>
           <label>YOUR LOCATION IN KIGALI<input value={location} onChange={(event) => { setLocation(event.target.value); setPreviewReady(false) }} placeholder="Neighbourhood or area" required /></label>
           <label>ANYTHING WE SHOULD KNOW? <span className="optional">(OPTIONAL)</span><textarea rows={3} value={notes} onChange={(event) => { setNotes(event.target.value); setPreviewReady(false) }} placeholder="Tell us about your preferred style or any details..." /></label>
           <button className="gold-button form-submit" type="submit">Review booking request <span>↗</span></button>
           <p className="form-disclaimer">This is a design preview. Your details are not saved or sent anywhere yet.</p>
-          {previewReady && <div className="preview-summary" role="status" aria-live="polite"><span className="summary-check">✓</span><div><strong>Request preview ready</strong><p>{name} · {selectedService?.name} · {date} · {time} · {location}</p><small>No booking has been submitted. Backend and messaging will be connected in the next phase.</small></div></div>}
+          {previewReady && <div className="preview-summary" role="status" aria-live="polite"><span className="summary-check">✓</span><div><strong>Request preview ready</strong><p>{name} · {service} · {date} · {time} · {location}</p><small>No booking has been submitted. Backend and messaging will be connected in the next phase.</small></div></div>}
         </form>
       </section>
 
